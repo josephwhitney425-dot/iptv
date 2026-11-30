@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 运行产物（清单本体要提交，这些中间文件不用）
+deploy/aggregated.m3u
+logs/
+*.log
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
