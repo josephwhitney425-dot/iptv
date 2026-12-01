@@ -1,0 +1,80 @@
+name: 刷新订阅源
+
+# 每天两次：北京时间 06:00 和 18:00。
+# 频道源白天变化不大，一天两次足够；跑太勤会被 GitHub 判定资源滥用
+# （项目里其他人踩过这条，官方文档也写了）。
+on:
+  schedule:
+    - cron: '0 22 * * *'   # UTC 22:00 = 北京 06:00
+    - cron: '0 10 * * *'   # UTC 10:00 = 北京 18:00
+  workflow_dispatch:        # 支持手动点一把，改配置后想立刻生效时用
+
+permissions:
+  contents: write           # 需要 commit 回仓库，把新清单推上去
+
+# 同一时间只允许一个刷新任务。
+# 没有这段的话：手动触发撞上定时触发，两个 job 会同时改写
+# deploy/cn-core.m3u —— 后者 push 时被拒（non-fast-forward），
+# 整个 run 标红，看起来像"自动更新坏了"。
+# cancel-in-progress 关掉：已跑一半的任务让它跑完，
+# 探测本身要几十秒，中途砍掉等于白跑。
+concurrency:
+  group: refresh-sources
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          # 只取最新一层就够，仓库里有 m3u 历史会越来越大
+          fetch-depth: 1
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 聚合 + 探测 + 发布
+        # 脚本自己会判断清单目录（deploy/seed 存在就走 CI 路径）
+        run: python refresh_sources.py
+
+      - name: 检查产物
+        # 上线前的硬门槛：文件得在、得够大、频道得够多。
+        # 上游偶尔会集体抽风返回空列表，没这道闸就会把空文件推上去，
+        # 电视端第二天打开一片黑。
+        run: |
+          F=deploy/cn-core.m3u
+          test -s "$F" || { echo "产物不存在或为空"; exit 1; }
+          N=$(grep -c '^#EXTINF' "$F" || true)
+          echo "频道条数：$N"
+          if [ "$N" -lt 80 ]; then
+            echo "频道数异常偏少（$N < 80），判定上游异常，拒绝发布"
+            exit 1
+          fi
+          head -1 "$F"
+
+      - name: 提交更新
+        run: |
+          git config user.name  'source-bot'
+          git config user.email 'source-bot@users.noreply.github.com'
+          git add deploy/cn-core.m3u
+          # 没变化就不要产生空 commit，否则仓库历史会被无意义的提交塞满
+          if git diff --staged --quiet; then
+            echo "清单无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore: 刷新订阅源 $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push
+
+      - name: 输出订阅地址
+        if: always()
+        run: |
+          echo "订阅地址（jsDelivr，国内可达性最好）："
+          echo "https://cdn.jsdelivr.net/gh/${{ github.repository }}@main/deploy/cn-core.m3u"
+          echo "备用（raw）："
+          echo "https://raw.githubusercontent.com/${{ github.repository }}/main/deploy/cn-core.m3u"
