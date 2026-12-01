@@ -29,13 +29,16 @@ jobs:
 
     steps:
       - name: 检出仓库
-        uses: actions/checkout@v4
+        # v7 跑在 node24 上。v4 用的是 node20，GitHub 已标记弃用并会在
+        # 日志顶部刷一条 "Node.js 20 is deprecated" 警告 —— 功能不受影响，
+        # 但每次跑都报一遍，久了会掩盖真正的错误。
+        uses: actions/checkout@v7
         with:
           # 只取最新一层就够，仓库里有 m3u 历史会越来越大
           fetch-depth: 1
 
       - name: 准备 Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
