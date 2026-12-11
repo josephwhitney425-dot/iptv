@@ -1,4 +1,4 @@
-#EXTM3U x-generated="2026-12-11 03:07:28" x-lines="377"
+#EXTM3U x-generated="2026-12-11 11:30:11" x-lines="376"
 #EXTINF:-1 tvg-name="CCTV-8" group-title="央视频道",CCTV-8
 http://124.165.251.82:85/tsfile/live/0008_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-name="CCTV-8" group-title="央视频道",CCTV-8
@@ -727,8 +727,6 @@ https://live.metshop.top/yy/1382735626
 https://live.metshop.top/huya/11352879
 #EXTINF:-1 tvg-name="韩国EBS少儿" group-title="儿童频道",韩国EBS少儿
 http://ebsonairios.ebs.co.kr/ebsutablet500k/tablet500k/playlist.m3u8
-#EXTINF:-1 tvg-name="God Stands Kids Club TV Chinese" group-title="儿童频道",God Stands Kids Club TV Chinese
-https://online.godstands.tv:5443/WebRTCApp/streams/KidsChinese.m3u8
 #EXTINF:-1 tvg-name="CGTN纪录" group-title="纪录频道",CGTN纪录
 https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8
 #EXTINF:-1 tvg-name="CGTN纪录" group-title="纪录频道",CGTN纪录
